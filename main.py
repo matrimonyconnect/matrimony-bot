@@ -82,7 +82,7 @@ async def finish_registration(update: Update, context: ContextTypes.DEFAULT_TYPE
     context.user_data['premium'] = False
     users_db[user_id] = dict(context.user_data)
     d = context.user_data
-    profile = f"✅ Profile Created!\n\nName: {d['name']}\nAge: {d['age']}\nGender: {d['gender']}\nCountry: {d['country']}\nCity: {d['city']}\nReligion: {d['religion']}\nStatus: {d['status']}\nLooking for: {d['looking_for']}\nAbout: {d['about']}\n\nYour profile is under review. We will approve in 24 hours.\n\n⚠️ RULE: We NEVER connect you until BOTH parties have paid Premium.\n\nCommands:\n/browse - See matches\n/profile - View your profile\n/premium - Upgrade"
+    profile = f"✅ Profile Created!\n\nName: {d['name']}\nAge: {d['age']}\nGender: {d['gender']}\nCountry: {d['country']}\nCity: {d['city']}\nReligion: {d['religion']}\nStatus: {d['status']}\nLooking for: {d['looking_for']}\nAbout: {d['about']}\n\nYour profile is under review. We will approve in 24 hours.\n\n⚠️ RULE: We NEVER connect you until BOTH parties have paid Premium.\n✅ GUARANTEE: If no match in 30 days, we extend FREE + Admin finds you a match manually.\n\nCommands:\n/browse - See matches\n/profile - View your profile\n/premium - Upgrade\n/support - Get help if you paid but no match"
     if update.message:
         if 'photo' in d:
             await update.message.reply_photo(photo=d['photo'], caption=profile)
@@ -118,7 +118,7 @@ async def browse(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not filtered:
         filtered = others
     if not filtered:
-        await update.message.reply_text("No matches yet. More people are joining daily. Share the bot: t.me/MatrimonyConnectBot")
+        await update.message.reply_text("No matches yet. More people are joining daily. Share the bot: t.me/MatrimonyConnectBot\n\nIf you paid Premium and have no match, type /support - Admin will manually find you a match.")
         return
     limit = 10 if me.get('premium') else 3
     for person in filtered[:limit]:
@@ -160,21 +160,38 @@ async def handle_like(update: Update, context: ContextTypes.DEFAULT_TYPE):
             except:
                 pass
 async def premium(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("💎 PREMIUM - MatrimonyConnect\n\nNigeria: ₦20,000 / month\nInternational: $20 / month\n\n⚠️ RULE: We NEVER connect you until BOTH parties have paid. No contact, no phone number, no private chat until both man and woman pay.\n\nBenefits:\n- Unlimited browsing\n- See who liked you\n- Priority matching\n- Connection ONLY after BOTH pay\n\nNigeria: Pay to 8035001380 (Opay) and send receipt here.\nInternational: PayPal - matrimonyconnect@gmail.com\n\nAfter payment, send /paid")
+    await update.message.reply_text("💎 PREMIUM - MatrimonyConnect\n\nNigeria: ₦20,000 / month\nInternational: $20 / month\n\n⚠️ RULE: We NEVER connect you until BOTH parties have paid. No contact, no phone number, no private chat until both man and woman pay.\n\n✅ GUARANTEE:\n- If you pay and get NO match in 30 days, we extend you FREE for 30 more days\n- Admin will MANUALLY search and find you a match\n- If STILL no match after 60 days total, you get FULL REFUND\n\nBenefits:\n- Unlimited browsing\n- See who liked you\n- Priority matching\n- Connection ONLY after BOTH pay\n\nNigeria: Pay to 8035001380 (Opay) and send receipt here.\nInternational: PayPal - matrimonyconnect@gmail.com\n\nAfter payment, send /paid")
 async def paid(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("Thanks! Send your payment receipt photo here. Admin will verify and activate your Premium in 24h.")
+    await update.message.reply_text("Thanks! Send your payment receipt photo here. Admin will verify and activate your Premium in 24h.\n\n✅ Your Guarantee starts now: If no match in 30 days, type /support and Admin will manually find you a match.")
     for admin_id in ADMIN_IDS:
         try:
             await context.bot.send_message(chat_id=admin_id, text=f"New payment claim from {update.effective_user.username} (ID: {update.effective_user.id}). Check and activate with /approve {update.effective_user.id}")
         except:
             pass
+async def support(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_id = update.effective_user.id
+    user = users_db.get(user_id, {})
+    if not user:
+        await update.message.reply_text("Create your profile first with /start")
+        return
+    if not user.get('premium'):
+        await update.message.reply_text("Support is for Premium users. You have not paid yet.\n\nTo get Admin manual matching, pay Premium first: /premium\n\nIf you already paid, send /paid with your receipt.")
+        return
+    await update.message.reply_text("✅ Support request sent!\n\nAdmin has been notified. Admin will MANUALLY search for a match for you in your city / age / religion and send you profiles within 24 hours.\n\nIf no match in 30 days, we extend you FREE. If still no match after 60 days, you get FULL REFUND.\n\nThank you for trusting MatrimonyConnect.")
+    for admin_id in ADMIN_IDS:
+        try:
+            await context.bot.send_message(chat_id=admin_id, text=f"🆘 SUPPORT REQUEST - PAID USER NO MATCH\n\nName: {user.get('name')}\nAge: {user.get('age')}\nGender: {user.get('gender')}\nCity: {user.get('city')}, {user.get('country')}\nReligion: {user.get('religion')}\nLooking for: {user.get('looking_for')}\nID: {user_id}\n\nACTION: Manually find this user a match NOW. Send them profiles via /broadcast or direct message.")
+        except:
+            pass
+async def refund_info(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("💰 REFUND POLICY - MatrimonyConnect\n\n- If you paid Premium and got NO match in 30 days, type /support - we extend you FREE + Admin manually finds you a match.\n- If STILL no match after 60 days total, type /support and ask for REFUND - you get FULL ₦20,000 / $20 back.\n- Refund is processed within 7 days to your Opay / Bank / PayPal.\n\nWe never keep your money if we cannot find you a match. That is our promise.")
 async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.effective_user.id not in ADMIN_IDS:
         await update.message.reply_text("You are not admin.")
         return
     total = len(users_db)
     premium_count = sum(1 for u in users_db.values() if u.get('premium'))
-    text = f"👑 ADMIN PANEL\n\nTotal Users: {total}\nPremium Users: {premium_count}\nFree Users: {total - premium_count}\n\n⚠️ RULE: Connect ONLY after BOTH pay.\n\nCommands:\n/users - List all users\n/approve <user_id> - Make premium\n/broadcast <message> - Send to all"
+    text = f"👑 ADMIN PANEL\n\nTotal Users: {total}\nPremium Users: {premium_count}\nFree Users: {total - premium_count}\n\n⚠️ RULE: Connect ONLY after BOTH pay.\n✅ GUARANTEE: No match in 30 days = FREE extend + Manual matching. 60 days = FULL REFUND.\n\nCommands:\n/users - List all users\n/approve <user_id> - Make premium\n/broadcast <message> - Send to all\n/support - For users (they use it)"
     await update.message.reply_text(text)
 async def list_users(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.effective_user.id not in ADMIN_IDS:
@@ -197,7 +214,7 @@ async def approve(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if target in users_db:
             users_db[target]['premium'] = True
             await update.message.reply_text(f"✅ {users_db[target].get('name')} is now Premium!")
-            await context.bot.send_message(chat_id=target, text="🎉 Your Premium is activated! Type /browse\n\nRemember: We connect you ONLY after BOTH you and your match have paid.")
+            await context.bot.send_message(chat_id=target, text="🎉 Your Premium is activated! Type /browse\n\nRemember: We connect you ONLY after BOTH you and your match have paid.\n✅ Guarantee: If no match in 30 days, type /support - Admin will manually find you one.")
         else:
             await update.message.reply_text("User not found.")
     except:
@@ -251,6 +268,8 @@ def main():
     app.add_handler(CommandHandler("browse", browse))
     app.add_handler(CommandHandler("premium", premium))
     app.add_handler(CommandHandler("paid", paid))
+    app.add_handler(CommandHandler("support", support))
+    app.add_handler(CommandHandler("refund", refund_info))
     app.add_handler(CommandHandler("admin", admin))
     app.add_handler(CommandHandler("users", list_users))
     app.add_handler(CommandHandler("approve", approve))
