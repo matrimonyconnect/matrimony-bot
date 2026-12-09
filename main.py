@@ -148,7 +148,7 @@ async def handle_like(update: Update, context: ContextTypes.DEFAULT_TYPE):
             pass
         await query.message.reply_text("✅ Interest sent!")
 async def premium(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("💎 PREMIUM - MatrimonyConnect\n\nNigeria: ₦5,000 / month\nInternational: $10 / month\n\nBenefits:\n- Unlimited browsing\n- See who liked you\n- Priority matching\n\nNigeria: Pay to 8035001380 (Opay) and send receipt here.\nInternational: PayPal - matrimonyconnect@gmail.com\n\nAfter payment, send /paid")
+    await update.message.reply_text("💎 PREMIUM - MatrimonyConnect\n\nNigeria: ₦20,000 / month\nInternational: $20 / month\n\nBenefits:\n- Unlimited browsing\n- See who liked you\n- Priority matching\n\nNigeria: Pay to 8035001380 (Opay) and send receipt here.\nInternational: PayPal - matrimonyconnect@gmail.com\n\nAfter payment, send /paid")
 async def paid(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Thanks! Send your payment receipt photo here. Admin will verify and activate your Premium in 24h.")
     for admin_id in ADMIN_IDS:
