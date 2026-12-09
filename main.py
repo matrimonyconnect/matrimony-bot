@@ -1,4 +1,10 @@
 import os
+from flask import Flask
+import threading
+flask_app = Flask(__name__)
+@flask_app.route('/')
+def home():
+    return "Bot is running!"
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes, ConversationHandler, CallbackQueryHandler
 
@@ -138,5 +144,6 @@ def main():
     app.add_handler(CommandHandler("premium", premium))
     app.run_polling()
 
-if __name__ == "__main__":
+if __name__ == '__main__':
+    threading.Thread(target=lambda: flask_app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 10000)))).start()
     main()
