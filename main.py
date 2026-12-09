@@ -87,7 +87,8 @@ async def get_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def get_guardian(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data['guardian'] = update.message.text
-    return await finish_registration(update, context)async def finish_registration(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    return await finish_registration(update, context)
+async def finish_registration(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_id = update.effective_user.id
     context.user_data['user_id'] = user_id
     context.user_data['username'] = update.effective_user.username
