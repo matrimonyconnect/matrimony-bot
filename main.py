@@ -82,7 +82,7 @@ async def finish_registration(update: Update, context: ContextTypes.DEFAULT_TYPE
     context.user_data['premium'] = False
     users_db[user_id] = dict(context.user_data)
     d = context.user_data
-    profile = f"✅ Profile Created!\n\nName: {d['name']}\nAge: {d['age']}\nGender: {d['gender']}\nCountry: {d['country']}\nCity: {d['city']}\nReligion: {d['religion']}\nStatus: {d['status']}\nLooking for: {d['looking_for']}\nAbout: {d['about']}\n\nYour profile is under review. We will approve in 24 hours.\n\nCommands:\n/browse - See matches\n/profile - View your profile\n/premium - Upgrade"
+    profile = f"✅ Profile Created!\n\nName: {d['name']}\nAge: {d['age']}\nGender: {d['gender']}\nCountry: {d['country']}\nCity: {d['city']}\nReligion: {d['religion']}\nStatus: {d['status']}\nLooking for: {d['looking_for']}\nAbout: {d['about']}\n\nYour profile is under review. We will approve in 24 hours.\n\n⚠️ RULE: We NEVER connect you until BOTH parties have paid Premium.\n\nCommands:\n/browse - See matches\n/profile - View your profile\n/premium - Upgrade"
     if update.message:
         if 'photo' in d:
             await update.message.reply_photo(photo=d['photo'], caption=profile)
@@ -141,14 +141,26 @@ async def handle_like(update: Update, context: ContextTypes.DEFAULT_TYPE):
         target_id = int(data.split("_")[1])
         liker_id = query.from_user.id
         liker = users_db.get(liker_id, {})
+        target = users_db.get(target_id, {})
         likes_db.setdefault(target_id, []).append(liker.get('name', 'Someone'))
-        try:
-            await context.bot.send_message(chat_id=target_id, text=f"💖 Someone is interested in you! {liker.get('name')} ({liker.get('age')}, {liker.get('city')}) liked your profile. Type /browse to see matches.")
-        except:
-            pass
-        await query.message.reply_text("✅ Interest sent!")
+        liker_paid = liker.get('premium', False)
+        target_paid = target.get('premium', False)
+        if liker_paid and target_paid:
+            try:
+                await context.bot.send_message(chat_id=target_id, text=f"💖 MATCH! Both of you have paid Premium! {liker.get('name')} ({liker.get('age')}, {liker.get('city')}) liked you. You can now connect for marriage discussion. Admin will contact you.")
+                await query.message.reply_text(f"🎉 MATCH! Both of you have paid! You can now connect with {target.get('name')} for marriage discussion. Admin will contact you with next steps.")
+            except:
+                pass
+        elif not liker_paid:
+            await query.message.reply_text(f"✅ Interest sent to {target.get('name')}!\n\n⚠️ RULE: We NEVER connect until BOTH parties pay Premium (₦20,000 / $20).\nYou have NOT paid yet. Pay now with /premium, then ask {target.get('name')} to also pay. When both pay, we connect you.")
+        else:
+            await query.message.reply_text(f"✅ Interest sent to {target.get('name')}!\n\nYou have paid, but {target.get('name')} has NOT paid yet. We will notify them to pay. When BOTH pay, we connect you. No connection until both pay.")
+            try:
+                await context.bot.send_message(chat_id=target_id, text=f"💖 Someone is interested in you! {liker.get('name')} ({liker.get('age')}, {liker.get('city')}) liked you and has PAID Premium.\n\n⚠️ To connect, YOU must also pay Premium (₦20,000 / $20). Type /premium to pay. We NEVER connect until BOTH pay.")
+            except:
+                pass
 async def premium(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("💎 PREMIUM - MatrimonyConnect\n\nNigeria: ₦20,000 / month\nInternational: $20 / month\n\nBenefits:\n- Unlimited browsing\n- See who liked you\n- Priority matching\n\nNigeria: Pay to 8035001380 (Opay) and send receipt here.\nInternational: PayPal - matrimonyconnect@gmail.com\n\nAfter payment, send /paid")
+    await update.message.reply_text("💎 PREMIUM - MatrimonyConnect\n\nNigeria: ₦20,000 / month\nInternational: $20 / month\n\n⚠️ RULE: We NEVER connect you until BOTH parties have paid. No contact, no phone number, no private chat until both man and woman pay.\n\nBenefits:\n- Unlimited browsing\n- See who liked you\n- Priority matching\n- Connection ONLY after BOTH pay\n\nNigeria: Pay to 8035001380 (Opay) and send receipt here.\nInternational: PayPal - matrimonyconnect@gmail.com\n\nAfter payment, send /paid")
 async def paid(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Thanks! Send your payment receipt photo here. Admin will verify and activate your Premium in 24h.")
     for admin_id in ADMIN_IDS:
@@ -162,7 +174,7 @@ async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     total = len(users_db)
     premium_count = sum(1 for u in users_db.values() if u.get('premium'))
-    text = f"👑 ADMIN PANEL\n\nTotal Users: {total}\nPremium Users: {premium_count}\nFree Users: {total - premium_count}\n\nCommands:\n/users - List all users\n/approve <user_id> - Make premium\n/broadcast <message> - Send to all"
+    text = f"👑 ADMIN PANEL\n\nTotal Users: {total}\nPremium Users: {premium_count}\nFree Users: {total - premium_count}\n\n⚠️ RULE: Connect ONLY after BOTH pay.\n\nCommands:\n/users - List all users\n/approve <user_id> - Make premium\n/broadcast <message> - Send to all"
     await update.message.reply_text(text)
 async def list_users(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.effective_user.id not in ADMIN_IDS:
@@ -185,7 +197,7 @@ async def approve(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if target in users_db:
             users_db[target]['premium'] = True
             await update.message.reply_text(f"✅ {users_db[target].get('name')} is now Premium!")
-            await context.bot.send_message(chat_id=target, text="🎉 Your Premium is activated! Type /browse")
+            await context.bot.send_message(chat_id=target, text="🎉 Your Premium is activated! Type /browse\n\nRemember: We connect you ONLY after BOTH you and your match have paid.")
         else:
             await update.message.reply_text("User not found.")
     except:
