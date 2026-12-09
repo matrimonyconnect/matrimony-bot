@@ -7,23 +7,19 @@ def home():
     return "Bot is running!"
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes, ConversationHandler, CallbackQueryHandler
-
 NAME, AGE, GENDER, COUNTRY, CITY, RELIGION, STATUS, LOOKING_FOR, ABOUT, PHOTO, GUARDIAN = range(11)
 TOKEN = os.getenv("BOT_TOKEN")
 ADMIN_ID = 5769987418
 ADMIN_IDS = [ADMIN_ID]
 users_db = {}
 likes_db = {}
-
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Welcome to MatrimonyConnect 💍\n\nSerious Marriage Only. Nigeria + International.\n\nLet's create your profile.\n\nWhat is your full name?")
     return NAME
-
 async def get_name(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data['name'] = update.message.text
     await update.message.reply_text("How old are you? (Example: 25)")
     return AGE
-
 async def get_age(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not update.message.text.isdigit():
         await update.message.reply_text("Please send only your age number, e.g. 25")
@@ -32,47 +28,39 @@ async def get_age(update: Update, context: ContextTypes.DEFAULT_TYPE):
     keyboard = [[InlineKeyboardButton("Male", callback_data="Male"), InlineKeyboardButton("Female", callback_data="Female")]]
     await update.message.reply_text("Select your gender:", reply_markup=InlineKeyboardMarkup(keyboard))
     return GENDER
-
 async def get_gender(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
     context.user_data['gender'] = query.data
     await query.message.reply_text("Which country are you in? (Example: Nigeria, UK, USA, UAE)")
     return COUNTRY
-
 async def get_country(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data['country'] = update.message.text
     await update.message.reply_text("Which city? (Example: Lagos, Kano, London)")
     return CITY
-
 async def get_city(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data['city'] = update.message.text
     keyboard = [[InlineKeyboardButton("Muslim", callback_data="Muslim"), InlineKeyboardButton("Christian", callback_data="Christian"), InlineKeyboardButton("Other", callback_data="Other")]]
     await update.message.reply_text("Your religion:", reply_markup=InlineKeyboardMarkup(keyboard))
     return RELIGION
-
 async def get_religion(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
     context.user_data['religion'] = query.data
-    await update.message.reply_text("Marital Status? (Single / Divorced / Widowed)")
+    await query.message.reply_text("Marital Status? (Single / Divorced / Widowed)")
     return STATUS
-
 async def get_status(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data['status'] = update.message.text
     await update.message.reply_text("What are you looking for? Example: Female, 22-28, Lagos, Muslim")
     return LOOKING_FOR
-
 async def get_looking(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data['looking_for'] = update.message.text
     await update.message.reply_text("Write about yourself in 2-3 lines. Job, Education, What you want in marriage:")
     return ABOUT
-
 async def get_about(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data['about'] = update.message.text
     await update.message.reply_text("📸 Now send your photo. Send a clear face photo (not a document).")
     return PHOTO
-
 async def get_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not update.message.photo:
         await update.message.reply_text("Please send a photo, not text. Send your face photo.")
@@ -84,7 +72,6 @@ async def get_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return GUARDIAN
     else:
         return await finish_registration(update, context)
-
 async def get_guardian(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data['guardian'] = update.message.text
     return await finish_registration(update, context)
@@ -104,7 +91,6 @@ async def finish_registration(update: Update, context: ContextTypes.DEFAULT_TYPE
     else:
         await update.callback_query.message.reply_text(profile)
     return ConversationHandler.END
-
 async def profile(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_id = update.effective_user.id
     if user_id not in users_db:
@@ -116,7 +102,6 @@ async def profile(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_photo(photo=data['photo'], caption=text)
     else:
         await update.message.reply_text(text)
-
 async def browse(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_id = update.effective_user.id
     if user_id not in users_db:
@@ -145,7 +130,6 @@ async def browse(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await update.message.reply_text(text, reply_markup=InlineKeyboardMarkup(keyboard))
     if not me.get('premium') and len(filtered) > 3:
         await update.message.reply_text("You saw 3 free profiles. Upgrade to Premium to see all: /premium")
-
 async def handle_like(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer("You liked this profile ❤️")
@@ -163,10 +147,8 @@ async def handle_like(update: Update, context: ContextTypes.DEFAULT_TYPE):
         except:
             pass
         await query.message.reply_text("✅ Interest sent!")
-
 async def premium(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("💎 PREMIUM - MatrimonyConnect\n\nNigeria: ₦5,000 / month\nInternational: $10 / month\n\nBenefits:\n- Unlimited browsing\n- See who liked you\n- Priority matching\n\nNigeria: Pay to 8035001380 (Opay) and send receipt here.\nInternational: PayPal - matrimonyconnect@gmail.com\n\nAfter payment, send /paid")
-
 async def paid(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Thanks! Send your payment receipt photo here. Admin will verify and activate your Premium in 24h.")
     for admin_id in ADMIN_IDS:
@@ -174,7 +156,6 @@ async def paid(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await context.bot.send_message(chat_id=admin_id, text=f"New payment claim from {update.effective_user.username} (ID: {update.effective_user.id}). Check and activate with /approve {update.effective_user.id}")
         except:
             pass
-
 async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.effective_user.id not in ADMIN_IDS:
         await update.message.reply_text("You are not admin.")
@@ -183,7 +164,6 @@ async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
     premium_count = sum(1 for u in users_db.values() if u.get('premium'))
     text = f"👑 ADMIN PANEL\n\nTotal Users: {total}\nPremium Users: {premium_count}\nFree Users: {total - premium_count}\n\nCommands:\n/users - List all users\n/approve <user_id> - Make premium\n/broadcast <message> - Send to all"
     await update.message.reply_text(text)
-
 async def list_users(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.effective_user.id not in ADMIN_IDS:
         return
@@ -194,7 +174,6 @@ async def list_users(update: Update, context: ContextTypes.DEFAULT_TYPE):
     for uid, u in users_db.items():
         msg += f"{u.get('name')} | {u.get('age')} | {u.get('gender')} | {u.get('city')} | ID: {uid} | Premium: {u.get('premium')}\n"
     await update.message.reply_text(msg[:4000])
-
 async def approve(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.effective_user.id not in ADMIN_IDS:
         return
@@ -211,7 +190,6 @@ async def approve(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await update.message.reply_text("User not found.")
     except:
         await update.message.reply_text("Invalid ID.")
-
 async def broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.effective_user.id not in ADMIN_IDS:
         return
@@ -227,7 +205,6 @@ async def broadcast(update: Update, context: ContextTypes.DEFAULT_TYPE):
         except:
             pass
     await update.message.reply_text(f"Broadcast sent to {sent} users.")
-
 async def mylikes(update: Update, context: ContextTypes.DEFAULT_TYPE):
     uid = update.effective_user.id
     likes = likes_db.get(uid, [])
@@ -235,11 +212,9 @@ async def mylikes(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("No one has liked you yet. Share: t.me/MatrimonyConnectBot")
     else:
         await update.message.reply_text(f"💖 {len(likes)} people liked you: {', '.join(likes)}")
-
 async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Registration cancelled. Type /start to try again.")
     return ConversationHandler.END
-
 def main():
     app = Application.builder().token(TOKEN).build()
     conv = ConversationHandler(
@@ -247,10 +222,10 @@ def main():
         states={
             NAME: [MessageHandler(filters.TEXT & ~filters.COMMAND, get_name)],
             AGE: [MessageHandler(filters.TEXT & ~filters.COMMAND, get_age)],
-            GENDER: [CallbackQueryHandler(get_gender)],
+            GENDER: [CallbackQueryHandler(get_gender, pattern="^(Male|Female)$")],
             COUNTRY: [MessageHandler(filters.TEXT & ~filters.COMMAND, get_country)],
             CITY: [MessageHandler(filters.TEXT & ~filters.COMMAND, get_city)],
-            RELIGION: [CallbackQueryHandler(get_religion)],
+            RELIGION: [CallbackQueryHandler(get_religion, pattern="^(Muslim|Christian|Other)$")],
             STATUS: [MessageHandler(filters.TEXT & ~filters.COMMAND, get_status)],
             LOOKING_FOR: [MessageHandler(filters.TEXT & ~filters.COMMAND, get_looking)],
             ABOUT: [MessageHandler(filters.TEXT & ~filters.COMMAND, get_about)],
@@ -271,7 +246,6 @@ def main():
     app.add_handler(CommandHandler("mylikes", mylikes))
     app.add_handler(CallbackQueryHandler(handle_like, pattern="^(like_|pass)"))
     app.run_polling()
-
 if __name__ == '__main__':
     threading.Thread(target=lambda: flask_app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 10000)))).start()
     main()
