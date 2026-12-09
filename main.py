@@ -127,7 +127,7 @@ async def browse(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not filtered:
         filtered = others
     if not filtered:
-        await update.message.reply_text("No matches yet. More people are joining daily. Share the bot: t.me/MatrimonyConnectBot\n\nIf you paid Premium and have no match, type /support - Admin will manually find you a match." + CONTACT_TEXT)
+        await update.message.reply_text("No matches yet. More people are joining daily. Share the bot: t.me/MatrimonyNG_bot\n\nIf you paid Premium and have no match, type /support - Admin will manually find you a match." + CONTACT_TEXT)
         return
     limit = 10 if me.get('premium') else 3
     for person in filtered[:limit]:
@@ -195,7 +195,7 @@ async def support(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def refund_info(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("💰 REFUND POLICY - MatrimonyConnect\n\n- If you paid Premium and got NO match in 30 days, type /support - we extend you FREE + Admin manually finds you a match.\n- If STILL no match after 60 days total, type /support and ask for REFUND - you get FULL ₦20,000 / $20 back.\n- Refund is processed within 7 days to your Opay / Bank / PayPal." + CONTACT_TEXT)
 async def contact(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("📞 CONTACT MATRIMONYCONNECT\n\nFor Premium, Ads, Support, Refund, Complaints:\n\n📱 Phone / WhatsApp:\n+2348035001380\n+2349041950080\n+2349062142560\n\n📧 Email:\nmatrimonyconnectnig@gmail.com\n\n💬 Telegram:\n@MatrimonyConnectBot\n\nWe reply within 24 hours. Serious Marriage Only.")
+    await update.message.reply_text("📞 CONTACT MATRIMONYCONNECT\n\nFor Premium, Ads, Support, Refund, Complaints:\n\n📱 Phone / WhatsApp:\n+2348035001380\n+2349041950080\n+2349062142560\n\n📧 Email:\nmatrimonyconnectnig@gmail.com\n\n💬 Telegram:\n@MatrimonyNG_bot\n\nWe reply within 24 hours. Serious Marriage Only.")
 async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.effective_user.id not in ADMIN_IDS:
         await update.message.reply_text("You are not admin.")
@@ -249,7 +249,7 @@ async def mylikes(update: Update, context: ContextTypes.DEFAULT_TYPE):
     uid = update.effective_user.id
     likes = likes_db.get(uid, [])
     if not likes:
-        await update.message.reply_text("No one has liked you yet. Share: t.me/MatrimonyConnectBot")
+        await update.message.reply_text("No one has liked you yet. Share: t.me/MatrimonyNG_bot")
     else:
         await update.message.reply_text(f"💖 {len(likes)} people liked you: {', '.join(likes)}")
 async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE):
